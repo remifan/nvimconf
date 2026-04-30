@@ -156,3 +156,44 @@ end
 -- Built-in Undotree (Neovim 0.12)
 -- ============================================================================
 vim.cmd.packadd('nvim.undotree')
+
+-- ============================================================================
+-- :ConfigUpdate — pull latest config from git remote
+-- ============================================================================
+-- Resolves the real config dir (following symlinks), then runs
+-- `git fetch && git merge --ff-only`. Reports new commits and reminds the
+-- user to restart Neovim to pick up changes.
+vim.api.nvim_create_user_command('ConfigUpdate', function()
+  local cfg = vim.uv.fs_realpath(vim.fn.stdpath('config')) or vim.fn.stdpath('config')
+  local function git(args)
+    return vim.system({ 'git', '-C', cfg, unpack(args) }, { text = true }):wait()
+  end
+
+  if git({ 'rev-parse', '--git-dir' }).code ~= 0 then
+    vim.notify('config dir is not a git checkout: ' .. cfg, vim.log.levels.ERROR)
+    return
+  end
+
+  local before = vim.trim(git({ 'rev-parse', 'HEAD' }).stdout)
+  local fetch = git({ 'fetch', '--quiet' })
+  if fetch.code ~= 0 then
+    vim.notify('git fetch failed:\n' .. fetch.stderr, vim.log.levels.ERROR)
+    return
+  end
+
+  local merge = git({ 'merge', '--ff-only', '@{u}' })
+  if merge.code ~= 0 then
+    vim.notify('fast-forward failed (local commits or diverged):\n' .. merge.stderr, vim.log.levels.ERROR)
+    return
+  end
+
+  local after = vim.trim(git({ 'rev-parse', 'HEAD' }).stdout)
+  if before == after then
+    vim.notify('config already up to date (' .. before:sub(1, 7) .. ')', vim.log.levels.INFO)
+    return
+  end
+
+  local log = git({ 'log', '--oneline', before .. '..' .. after }).stdout
+  vim.notify('config updated ' .. before:sub(1, 7) .. ' → ' .. after:sub(1, 7) .. '\n\n' .. log
+    .. '\nRestart Neovim to apply.', vim.log.levels.INFO)
+end, { desc = 'Pull latest nvim config from git remote (fast-forward only)' })
