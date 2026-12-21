@@ -61,6 +61,13 @@ end
 
 -- matchup
 vim.g.matchup_matchparen_offscreen = { method = "popup" }
+-- highlight the matching pair once the cursor rests (50 ms), not on every
+-- cursor move and keystroke (took 4-6 ms each)
+vim.g.matchup_matchparen_deferred = 1
+
+-- vim-signature: no rescan of all marks whenever Neovim is idle (CursorHold,
+-- 2.3 ms each); the sign column still updates on buffer switches and `m`
+vim.g.SignaturePeriodicRefresh = 0
 
 -- ============================================================================
 -- Build Hooks (must be defined before vim.pack.add)
@@ -139,7 +146,6 @@ local pack_ok, pack_err = pcall(vim.pack.add, {
 
   -- Tools
   'https://github.com/stevearc/conform.nvim',
-  'https://github.com/tversteeg/registers.nvim',
   'https://github.com/ojroques/nvim-osc52',
   'https://github.com/kshenoy/vim-signature',
   'https://github.com/danro/rename.vim',
@@ -147,6 +153,9 @@ local pack_ok, pack_err = pcall(vim.pack.add, {
   'https://github.com/HakonHarnes/img-clip.nvim',
   'https://github.com/liangxianzhe/floating-input.nvim',
   'https://github.com/chomosuke/typst-preview.nvim',
+
+  -- AI
+  { src = 'https://github.com/olimorris/codecompanion.nvim', version = vim.version.range('^19.0.0') },
 })
 if not pack_ok then
   vim.notify('vim.pack: some plugins failed to install. Run :lua vim.pack.update() to retry.\n' .. pack_err, vim.log.levels.WARN)

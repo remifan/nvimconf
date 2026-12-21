@@ -7,8 +7,26 @@
 -- ============================================================================
 local ts_ok, ts = pcall(require, 'nvim-treesitter')
 if ts_ok then
-  ts.setup({
-    indent = { enable = true },
+  -- nvim-treesitter's main branch starts nothing by itself (its setup() only
+  -- takes install_dir): highlight and indent with every installed parser.
+  -- (Neovim's own ftplugins already start it for lua, help, markdown and
+  -- query; lf.nvim for lf.)
+  vim.api.nvim_create_autocmd('FileType', {
+    group = vim.api.nvim_create_augroup('ts_start', { clear = true }),
+    callback = function(ev)
+      local buf = ev.buf
+      if vim.bo[buf].buftype ~= '' or ev.match == 'lf' then return end
+      local lang = vim.treesitter.language.get_lang(ev.match) or ev.match
+      if not pcall(vim.treesitter.language.add, lang) or not vim.treesitter.language.add(lang) then return end
+      -- very large files stay on regex syntax
+      if vim.fn.getfsize(vim.api.nvim_buf_get_name(buf)) > 1024 * 1024 then return end
+      if not vim.treesitter.highlighter.active[buf] then
+        pcall(vim.treesitter.start, buf, lang)
+      end
+      if vim.treesitter.query.get(lang, 'indents') then
+        vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      end
+    end,
   })
 
   -- Prompt to install missing treesitter parsers on FileType

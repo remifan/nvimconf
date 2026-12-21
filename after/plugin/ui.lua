@@ -31,6 +31,13 @@ if sc_ok then
   })
 end
 
+-- beacon.nvim: no cursor flash over the LF diagram (its blended float blacks
+-- out the image cells beneath it)
+local beacon_ok, beacon = pcall(require, 'beacon')
+if beacon_ok then
+  beacon.setup({ ignore_filetypes = { 'lfdiagram' } })
+end
+
 -- ============================================================================
 -- Developer Tools UI
 -- ============================================================================

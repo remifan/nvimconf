@@ -40,7 +40,10 @@ local function save_selection(list)
   end
 end
 
-local function apply_servers(selected)
+--- Enable the selected servers; with `install`, also install the missing
+--- ones (mason-lspconfig loads Mason's whole package registry, ~14 ms, so it
+--- only runs for that: first run and :LspServerSelect).
+local function apply_servers(selected, install)
   -- Split by provider
   local mason_servers = {}
   local enable_lf = false
@@ -58,84 +61,34 @@ local function apply_servers(selected)
     end
   end
 
-  -- Mason-managed servers
-  local mason_lsp_ok, mason_lspconfig = pcall(require, "mason-lspconfig")
-  if mason_lsp_ok then
-    local is_win_arm64 = vim.fn.has('win32') == 1
-      and vim.env.PROCESSOR_ARCHITECTURE == 'ARM64'
-
-    mason_lspconfig.setup({
-      ensure_installed = not is_win_arm64 and mason_servers or {},
-      automatic_enable = {
-        exclude = { "verible" },
-      }
-    })
-
-    if is_win_arm64 then
-      for _, server in ipairs(mason_servers) do
-        if server ~= "verible" then
-          vim.lsp.enable(server)
-        end
-      end
+  -- Mason-managed servers: mason.setup() put their binaries on PATH and
+  -- nvim-lspconfig has their configs, so enable them directly. (verible is
+  -- set up in config/lsp/handlers.lua.)
+  local is_win_arm64 = vim.fn.has('win32') == 1
+    and vim.env.PROCESSOR_ARCHITECTURE == 'ARM64'
+  if install and not is_win_arm64 then
+    local mason_lsp_ok, mason_lspconfig = pcall(require, "mason-lspconfig")
+    if mason_lsp_ok then
+      mason_lspconfig.setup({ ensure_installed = mason_servers, automatic_enable = false })
+    end
+  end
+  for _, server in ipairs(mason_servers) do
+    if server ~= "verible" then
+      vim.lsp.enable(server)
     end
   end
 
-  -- Lingua Franca (managed by lf.nvim)
-  if enable_lf then
-    local lf_ok, lf = pcall(require, "lf")
-    if lf_ok then
-      -- Auto-detect LSP jar from LFLspInstall location
-      local function find_lf_jar()
-        local data_dir = vim.fn.stdpath('data') .. '/lf-lsp'
-        local jars = vim.fn.glob(data_dir .. '/lsp-*-all.jar', false, true)
-        if #jars > 0 then return jars[#jars] end  -- latest version
-        return nil
-      end
-
-      local jar = find_lf_jar()
-
-      -- Auto-install jar if missing (suppress verbose output to avoid "Press ENTER")
-      if not jar then
-        vim.defer_fn(function()
-          if vim.fn.exists(':LFLspInstall') == 2 then
-            local orig_notify = vim.notify
-            vim.notify = function(msg, ...)
-              if type(msg) == 'string' and msg:find('export LF_LSP_JAR') then return end
-              return orig_notify(msg, ...)
-            end
-            vim.cmd('LFLspInstall')
-            vim.defer_fn(function() vim.notify = orig_notify end, 60000)
-          end
-        end, 500)
-      end
-
-      lf.setup({
-        enable_lsp = jar ~= nil,
-        syntax = {
-          auto_detect_target = true,
-          target_language = nil,
-          indent = { size = 4, use_tabs = false },
-        },
-        diagram = { no_browser = true },
-        lsp = {
-          jar_path = jar,
-          java_cmd = "java",
-          java_args = { "-Xmx2G" },
-          auto_start = true,
-        },
-        build = {
-          auto_validate = true,
-          show_progress = true,
-          open_quickfix = true,
-        },
-        keymaps = {
-          build = "<leader>lb",
-          run = "<leader>lr",
-          diagram = "<leader>ld",
-          library = "<leader>ll",
-          show_ast = "<leader>la",
-        },
-      })
+  -- Lingua Franca (managed by lf.nvim, defaults otherwise; see :help lf).
+  -- The server jar is found automatically; :LFLspInstall updates it.
+  local lf_ok, lf = pcall(require, "lf")
+  if lf_ok then
+    lf.setup({
+      lsp = { enabled = enable_lf },
+      diagram = { display = "float", float = { position = "bottom", height = 0.33 } }, -- <leader>ld: diagram docked at the bottom
+    })
+    local lsp_ok, lf_lsp = pcall(require, "lf.lsp")
+    if enable_lf and lsp_ok and lf_lsp.find_jar and not lf_lsp.find_jar() then
+      vim.schedule(function() vim.cmd("LFLspInstall") end)
     end
   end
 end
@@ -223,7 +176,7 @@ else
   vim.schedule(function()
     show_server_picker(function(chosen)
       save_selection(chosen)
-      apply_servers(chosen)
+      apply_servers(chosen, true)
 
       -- Wait for all Mason installs to finish, then auto-restart
       local registry_ok, registry = pcall(require, 'mason-registry')
@@ -276,7 +229,7 @@ end
 vim.api.nvim_create_user_command('LspServerSelect', function()
   show_server_picker(function(chosen)
     save_selection(chosen)
-    apply_servers(chosen)
+    apply_servers(chosen, true)
     vim.notify('LSP servers updated. Restart nvim for changes to take effect.')
   end)
 end, { desc = 'Select LSP servers to install' })
