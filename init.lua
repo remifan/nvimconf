@@ -46,6 +46,15 @@ vim.api.nvim_create_autocmd('ColorScheme', {
   end,
 })
 
+-- Every window switch redraws both windows in full when NormalNC is
+-- defined, even as a link to Normal. That is slow over SSH, so drop it.
+vim.api.nvim_create_autocmd('ColorScheme', {
+  group = vim.api.nvim_create_augroup('no_normalnc', { clear = true }),
+  callback = function() vim.cmd('highlight clear NormalNC') end,
+})
+
+require('config.numbertoggle')
+
 -- neominimap defaults
 vim.opt.wrap = false
 vim.opt.sidescrolloff = 36
@@ -127,7 +136,6 @@ local pack_ok, pack_err = pcall(vim.pack.add, {
   'https://github.com/nvim-lua/plenary.nvim',
   'https://github.com/nvim-lua/lsp-status.nvim',
   'https://github.com/lukas-reineke/indent-blankline.nvim',
-  'https://github.com/sitiom/nvim-numbertoggle',
   'https://github.com/rainbowhxch/beacon.nvim',
   'https://github.com/arnamak/stay-centered.nvim',
   'https://github.com/folke/trouble.nvim',
