@@ -10,6 +10,10 @@ local ERROR_TIMEOUT_MS = 8000
 local MAX_LINES = 6 -- longer texts (e.g. lists of keys) are shown the usual way
 local MAX_WIDTH = 60 -- wrap longer lines (nvim-notify cuts them off)
 
+-- Lines along the outer edge of the box: the usual ones run through the middle
+-- of their cells, which leaves a dark rim over the (white) LF diagram.
+local BORDER = { '🭽', '▔', '🭾', '▕', '🭿', '▁', '🭼', '▏' }
+
 local plain = vim.notify
 local notify
 
@@ -47,6 +51,7 @@ local function load()
         timeout = TIMEOUT_MS,
         on_open = function(win)
           vim.api.nvim_win_set_config(win, {
+            border = BORDER,
             focusable = false, -- (skipped by <C-w>w)
             zindex = 90, -- above other floats (50: the LF diagram, Telescope), below menus (100)
           })
