@@ -13,8 +13,8 @@
 -- Editor Shortcuts
 -- ============================================================================
 
--- Clear search highlights with Enter in normal mode
-vim.keymap.set('n', '<CR>', '<cmd>noh<CR>', {
+-- Clear search highlights with Esc in normal mode
+vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR><Esc>', {
   silent = true,
   desc = 'Clear search highlights'
 })

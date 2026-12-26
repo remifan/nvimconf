@@ -357,6 +357,32 @@ function M.setup()
     desc = "Select or configure Neovim theme mode",
   })
 
+  -- boo shows errors in purple and warnings in near white
+  vim.api.nvim_create_autocmd("ColorScheme", {
+    group = vim.api.nvim_create_augroup("boo_diagnostics", { clear = true }),
+    pattern = "boo",
+    callback = function()
+      for name, color in pairs({ Error = "#f7768e", Warn = "#e0af68", Info = "#6b94c4", Hint = "#73a99a" }) do
+        vim.api.nvim_set_hl(0, "Diagnostic" .. name, { fg = color })
+        vim.api.nvim_set_hl(0, "DiagnosticUnderline" .. name, { sp = color, undercurl = true })
+      end
+    end,
+  })
+
+  -- Auto mode: Neovim sets 'background' when the terminal turns light or dark
+  vim.api.nvim_create_autocmd("OptionSet", {
+    group = vim.api.nvim_create_augroup("theme_auto", { clear = true }),
+    pattern = "background",
+    callback = function()
+      if (vim.env.NVIM_THEME or preferences.mode) ~= "auto" then return end
+      vim.schedule(function()
+        local theme = vim.o.background == "light" and "koda-light"
+          or preferences.dark_theme == "koda" and "koda-dark" or "boo"
+        if vim.g.colors_name ~= theme then apply_for_background() end
+      end)
+    end,
+  })
+
   M.apply_current()
 end
 

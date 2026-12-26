@@ -50,14 +50,14 @@ require('gitsigns').setup({
     map('n', '<leader>hb', function()
       gs.blame_line({ full = true })
     end, { desc = 'Blame line (full)' })
-    map('n', '<leader>tb', gs.toggle_current_line_blame, { desc = 'Toggle line blame' })
+    map('n', '<leader>hB', gs.toggle_current_line_blame, { desc = 'Toggle line blame' })
 
     -- Diff operations
     map('n', '<leader>hd', gs.diffthis, { desc = 'Diff this' })
     map('n', '<leader>hD', function()
       gs.diffthis('~')
     end, { desc = 'Diff this (cached)' })
-    map('n', '<leader>td', gs.toggle_deleted, { desc = 'Toggle deleted lines' })
+    map('n', '<leader>hi', gs.preview_hunk_inline, { desc = 'Preview hunk inline (deleted lines)' })
 
     -- ========================================================================
     -- Text object for git hunks

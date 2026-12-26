@@ -12,8 +12,26 @@ vim.lsp.config('verible', {
   filetypes = { "verilog", "systemverilog" },
   root_markers = { ".git", "." },
 })
-if vim.fn.executable('verible-verilog-ls') == 1 then
-  vim.lsp.enable('verible')
+
+-- ============================================================================
+-- Diagnostics
+-- ============================================================================
+-- The message of the cursor's line is shown next to it; `g?` shows it in full.
+vim.diagnostic.config({
+  virtual_text = { current_line = true, prefix = '●', spacing = 2 },
+  severity_sort = true,
+  float = { border = 'rounded' },
+})
+
+local function jump(count)
+  return function()
+    vim.diagnostic.jump({
+      count = count * vim.v.count1,
+      on_jump = function(_, bufnr)
+        vim.diagnostic.open_float({ bufnr = bufnr, scope = 'cursor', focus = false })
+      end,
+    })
+  end
 end
 
 -- ============================================================================
@@ -24,10 +42,10 @@ end
 vim.keymap.set('n', '<space>e', vim.diagnostic.open_float, {
   desc = 'Open diagnostic float'
 })
-vim.keymap.set('n', '[d', vim.diagnostic.goto_prev, {
+vim.keymap.set('n', '[d', jump(-1), {
   desc = 'Go to previous diagnostic'
 })
-vim.keymap.set('n', ']d', vim.diagnostic.goto_next, {
+vim.keymap.set('n', ']d', jump(1), {
   desc = 'Go to next diagnostic'
 })
 vim.keymap.set('n', '<space>q', vim.diagnostic.setloclist, {
@@ -41,9 +59,6 @@ vim.keymap.set('n', '<space>q', vim.diagnostic.setloclist, {
 vim.api.nvim_create_autocmd('LspAttach', {
   group = vim.api.nvim_create_augroup('UserLspConfig', {}),
   callback = function(ev)
-    -- Always show sign column to prevent text shifting
-    vim.opt.signcolumn = "yes"
-
     -- Enable built-in LSP completion (Neovim 0.12)
     local client = vim.lsp.get_client_by_id(ev.data.client_id)
     if client and client:supports_method('textDocument/completion') then
@@ -65,14 +80,14 @@ vim.api.nvim_create_autocmd('LspAttach', {
     vim.keymap.set('n', 'gi', vim.lsp.buf.implementation,
       vim.tbl_extend('force', opts, { desc = 'Go to implementation' }))
     vim.keymap.set('n', 'gr', vim.lsp.buf.references,
-      vim.tbl_extend('force', opts, { desc = 'Show references' }))
+      vim.tbl_extend('force', opts, { desc = 'Show references', nowait = true })) -- (`grr` exists too)
     vim.keymap.set('n', '<space>D', vim.lsp.buf.type_definition,
       vim.tbl_extend('force', opts, { desc = 'Go to type definition' }))
 
     -- Documentation
-    vim.keymap.set('n', 'K', vim.lsp.buf.hover,
+    vim.keymap.set('n', 'K', function() vim.lsp.buf.hover({ border = 'rounded' }) end,
       vim.tbl_extend('force', opts, { desc = 'Hover documentation' }))
-    vim.keymap.set('n', '<C-k>', vim.lsp.buf.signature_help,
+    vim.keymap.set('n', '<C-k>', function() vim.lsp.buf.signature_help({ border = 'rounded' }) end,
       vim.tbl_extend('force', opts, { desc = 'Signature help' }))
     vim.keymap.set('n', 'g?', vim.diagnostic.open_float,
       vim.tbl_extend('force', opts, { desc = 'Show diagnostic' }))

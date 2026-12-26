@@ -68,16 +68,16 @@ Selected interactively via `:LspServerSelect`. Available servers:
 ## Key bindings (non-obvious ones)
 
 **LSP** (buffer-local on attach)
-`gd` definition | `gr` references | `K` hover | `<space>ca` code action | `<space>rn` rename | `<space>f` format
+`gd` definition | `gr` references | `K` hover | `g?` full error message | `]d`/`[d` next/previous error | `<space>ca` code action | `<space>rn` rename | `<space>f` format
 
 **Navigation**
-`<leader>ff` find files | `<leader>fg` live grep | `<leader>e` yazi file manager | `<leader>yc` yazi (cwd) | `<leader>t` terminal
+`<leader>ff` find files | `<leader>fg` live grep | `<leader>e` yazi file manager | `<leader>yc` yazi (cwd) | `<leader>t` terminal (`Ctrl+q` hides it) | `<leader>xx` list of errors
 
 **Editing**
-`s`/`S` leap | `gcc` comment | `Alt+j/k` move lines | `Ctrl+h/l` swap args | `ga` align | `<leader>u` undotree
+`Enter`/`Backspace` grow/shrink selection | `Esc` clear search highlights | `s`/`S` leap | `gcc` comment | `Alt+j/k` move lines | `Ctrl+h/l` swap args | `ga` align | `<leader>u` undotree
 
 **Git**
-`]c`/`[c` hunks | `<leader>hs` stage | `<leader>hr` reset | `<leader>hb` blame | `<leader>lg` lazygit
+`]c`/`[c` hunks | `<leader>hs` stage | `<leader>hr` reset | `<leader>hi` show deleted lines | `<leader>hb` blame | `<leader>hB` blame on every line | `<leader>lg` lazygit
 
 **Typst**
 `:TypstPreview` live preview | `:TypstPreviewToggle` toggle

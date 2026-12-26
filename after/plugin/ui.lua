@@ -61,23 +61,14 @@ end
 -- trouble.nvim: Enhanced diagnostics list
 local trouble_ok, trouble = pcall(require, "trouble")
 if trouble_ok then
-  trouble.setup({
-    icons = false,
-    fold_open = "v",
-    fold_closed = ">",
-    indent_lines = false,
-    signs = {
-      error = "E",
-      warning = "W",
-      hint = "H",
-      information = "I"
-    },
-    use_diagnostic_signs = false
-  })
-  vim.keymap.set("n", "<leader>xx", function() require("trouble").toggle() end)
-  vim.keymap.set("n", "<leader>xw", function() require("trouble").toggle("workspace_diagnostics") end)
-  vim.keymap.set("n", "<leader>xd", function() require("trouble").toggle("document_diagnostics") end)
-  vim.keymap.set("n", "<leader>xq", function() require("trouble").toggle("quickfix") end)
-  vim.keymap.set("n", "<leader>xl", function() require("trouble").toggle("loclist") end)
-  vim.keymap.set("n", "gR", function() require("trouble").toggle("lsp_references") end)
+  trouble.setup()
+  local function map(lhs, list, desc)
+    vim.keymap.set('n', lhs, function() trouble.toggle(list) end, { desc = desc })
+  end
+  map('<leader>xx', 'diagnostics', 'Diagnostics')
+  map('<leader>xw', 'diagnostics', 'Diagnostics')
+  map('<leader>xd', { mode = 'diagnostics', filter = { buf = 0 } }, 'Diagnostics of this buffer')
+  map('<leader>xq', 'qflist', 'Quickfix list')
+  map('<leader>xl', 'loclist', 'Location list')
+  map('gR', 'lsp_references', 'References')
 end

@@ -48,7 +48,12 @@ if fterm_ok then
   vim.keymap.set('n', '<leader>t', '<CMD>lua require("FTerm").toggle()<CR>', {
     desc = 'Toggle floating terminal'
   })
-  vim.keymap.set('t', '<leader>t', '<C-\\><C-n><CMD>lua require("FTerm").toggle()<CR>', {
-    desc = 'Toggle floating terminal'
+  -- Ctrl-q hides it from inside (not <leader>t: typing "\t" would do that too)
+  vim.api.nvim_create_autocmd('FileType', {
+    group = vim.api.nvim_create_augroup('fterm_keys', { clear = true }),
+    pattern = 'FTerm',
+    callback = function(ev)
+      vim.keymap.set('t', '<C-q>', fterm.toggle, { buffer = ev.buf, desc = 'Hide floating terminal' })
+    end,
   })
 end

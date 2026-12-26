@@ -56,8 +56,6 @@ vim.api.nvim_create_autocmd('ColorScheme', {
 require('config.numbertoggle')
 
 -- neominimap defaults
-vim.opt.wrap = false
-vim.opt.sidescrolloff = 36
 vim.g.neominimap = { auto_enable = false }
 
 -- vimtex viewer

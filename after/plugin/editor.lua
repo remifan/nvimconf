@@ -61,49 +61,47 @@ if ts_ok then
       end)
     end,
   })
+end
 
-  -- Incremental treesitter node selection
-  local function get_node_range(node)
-    local sr, sc, er, ec = node:range()
-    return sr, sc, er, ec
+-- ============================================================================
+-- Syntax Node Selection
+-- ============================================================================
+-- Enter selects the node under the cursor, then the one around it; Backspace
+-- goes back in. These do what Neovim's own `an` and `in` do.
+local function has_parser()
+  return vim.treesitter.get_parser(nil, nil, { error = false }) ~= nil
+end
+
+vim.keymap.set('n', '<CR>', function()
+  -- Enter as usual in lists (quickfix), the command-line window, plain text
+  if vim.bo.buftype ~= '' or not has_parser() then return '<CR>' end
+  return "v<Cmd>lua vim.treesitter.select('parent', 1)<CR>"
+end, { expr = true, desc = 'Select syntax node' })
+
+vim.keymap.set('x', '<CR>', function()
+  if has_parser() then
+    vim.treesitter.select('parent', vim.v.count1)
+  else
+    vim.lsp.buf.selection_range(vim.v.count1)
   end
+end, { desc = 'Grow selection to the outer node' })
 
-  vim.keymap.set('n', '<CR>', function()
-    local node = vim.treesitter.get_node()
-    if not node then return end
-    local sr, sc, er, ec = get_node_range(node)
-    vim.api.nvim_buf_set_mark(0, '<', sr + 1, sc, {})
-    vim.api.nvim_buf_set_mark(0, '>', er + 1, ec - 1, {})
-    vim.cmd('normal! gv')
-  end, { desc = 'Init treesitter selection' })
+vim.keymap.set('x', '<BS>', function()
+  if has_parser() then
+    vim.treesitter.select('child', vim.v.count1)
+  else
+    vim.lsp.buf.selection_range(-vim.v.count1)
+  end
+end, { desc = 'Shrink selection to the inner node' })
 
-  vim.keymap.set('v', '<CR>', function()
-    local node = vim.treesitter.get_node()
-    if not node then return end
-    local parent = node:parent()
-    if not parent then return end
-    local sr, sc, er, ec = get_node_range(parent)
-    vim.api.nvim_buf_set_mark(0, '<', sr + 1, sc, {})
-    vim.api.nvim_buf_set_mark(0, '>', er + 1, ec - 1, {})
-    vim.cmd('normal! gv')
-  end, { desc = 'Expand treesitter selection' })
-
-  vim.keymap.set('v', '<BS>', function()
-    local node = vim.treesitter.get_node()
-    if not node then return end
-    for child in node:iter_children() do
-      if child:named() then
-        local sr, sc, er, ec = get_node_range(child)
-        local cursor = vim.api.nvim_win_get_cursor(0)
-        if sr <= cursor[1] - 1 and er >= cursor[1] - 1 then
-          vim.api.nvim_buf_set_mark(0, '<', sr + 1, sc, {})
-          vim.api.nvim_buf_set_mark(0, '>', er + 1, ec - 1, {})
-          vim.cmd('normal! gv')
-          return
-        end
-      end
-    end
-  end, { desc = 'Shrink treesitter selection' })
+-- Neovim's own mappings that get in the way of plugins:
+--   an, in    hide targets.vim's next object: cin( din" van[
+--   gra, ...  hide ReplaceWithRegister: griw (LSP keys: config/lsp/handlers.lua)
+for _, map in ipairs({
+  { { 'x', 'o' }, 'an' }, { { 'x', 'o' }, 'in' },
+  { { 'n', 'x' }, 'gra' }, { 'n', 'gri' }, { 'n', 'grn' }, { 'n', 'grt' }, { 'n', 'grx' },
+}) do
+  pcall(vim.keymap.del, map[1], map[2])
 end
 
 -- ============================================================================

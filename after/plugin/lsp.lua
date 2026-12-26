@@ -62,8 +62,8 @@ local function apply_servers(selected, install)
   end
 
   -- Mason-managed servers: mason.setup() put their binaries on PATH and
-  -- nvim-lspconfig has their configs, so enable them directly. (verible is
-  -- set up in config/lsp/handlers.lua.)
+  -- nvim-lspconfig has their configs, so enable them directly. (verible's is
+  -- in config/lsp/handlers.lua.)
   local is_win_arm64 = vim.fn.has('win32') == 1
     and vim.env.PROCESSOR_ARCHITECTURE == 'ARM64'
   if install and not is_win_arm64 then
@@ -73,9 +73,7 @@ local function apply_servers(selected, install)
     end
   end
   for _, server in ipairs(mason_servers) do
-    if server ~= "verible" then
-      vim.lsp.enable(server)
-    end
+    vim.lsp.enable(server)
   end
 
   -- Lingua Franca (managed by lf.nvim, defaults otherwise; see :help lf).
