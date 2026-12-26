@@ -46,3 +46,12 @@ vim.opt.completeopt = "menu,menuone,noselect,popup"
 -- Start with all folds open (used with nvim-origami plugin)
 vim.opt.foldlevel = 99
 vim.opt.foldlevelstart = 99
+
+-- ============================================================================
+-- Key Timing
+-- ============================================================================
+-- <Esc> takes effect after 'ttimeoutlen' (50 ms by default). tmux passes key
+-- sequences on in one piece, so a short wait is enough there.
+if vim.env.TMUX then
+  vim.o.ttimeoutlen = 5
+end

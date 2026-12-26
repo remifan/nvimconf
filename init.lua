@@ -73,6 +73,8 @@ vim.g.matchup_matchparen_offscreen = { method = "popup" }
 -- highlight the matching pair once the cursor rests (50 ms), not on every
 -- cursor move and keystroke (took 4-6 ms each)
 vim.g.matchup_matchparen_deferred = 1
+-- and not at all in insert mode (it held up some keystrokes by 25-30 ms)
+vim.g.matchup_matchparen_nomode = 'i'
 
 -- vim-signature: no rescan of all marks whenever Neovim is idle (CursorHold,
 -- 2.3 ms each); the sign column still updates on buffer switches and `m`

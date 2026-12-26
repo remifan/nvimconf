@@ -18,6 +18,22 @@ if ibl_ok then
   ibl.setup({
     scope = { enabled = false },
   })
+  -- Without scope the guides don't depend on the cursor, but the plugin still
+  -- recomputes them on every cursor move (3-4 ms each): drop those handlers.
+  -- While typing, redraw them once it pauses instead of between keystrokes.
+  -- (Clear them by event: the plugin's other events share the same autocmd id.)
+  pcall(vim.api.nvim_clear_autocmds, {
+    group = 'IndentBlankline', event = { 'CursorMoved', 'CursorMovedI', 'TextChangedI' },
+  })
+  local typing = assert(vim.uv.new_timer())
+  vim.api.nvim_create_autocmd('TextChangedI', {
+    group = vim.api.nvim_create_augroup('ibl_typing', { clear = true }),
+    callback = function(ev)
+      typing:start(200, 0, vim.schedule_wrap(function()
+        if vim.api.nvim_buf_is_valid(ev.buf) then ibl.debounced_refresh(ev.buf) end
+      end))
+    end,
+  })
 end
 
 -- stay-centered: Optionally keep cursor centered
