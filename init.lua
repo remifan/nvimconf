@@ -80,6 +80,10 @@ vim.g.matchup_matchparen_nomode = 'i'
 -- 2.3 ms each); the sign column still updates on buffer switches and `m`
 vim.g.SignaturePeriodicRefresh = 0
 
+-- quick-scope: highlight targets once f/F/t/T is pressed, not on every cursor
+-- move (doubled the time and the data sent for each one)
+vim.g.qs_highlight_on_keys = { 'f', 'F', 't', 'T' }
+
 -- ============================================================================
 -- Build Hooks (must be defined before vim.pack.add)
 -- ============================================================================
