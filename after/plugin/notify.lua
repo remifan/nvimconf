@@ -10,32 +10,67 @@ local ERROR_TIMEOUT_MS = 8000
 local MAX_LINES = 6 -- longer texts (e.g. lists of keys) are shown the usual way
 local MAX_WIDTH = 60 -- wrap longer lines (nvim-notify cuts them off)
 
--- Lines along the outer edge of the box: the usual ones run through the middle
--- of their cells, which leaves a dark rim over the (white) LF diagram.
-local BORDER = { '🭽', '▔', '🭾', '▕', '🭿', '▁', '🭼', '▏' }
+-- A flat box: a bar on the left in the level's colour, no rows for a border.
+local BORDER = { '', '', '', '', '', '', '', '▎' }
+local GAP = 1 -- row below each box
 
 local plain = vim.notify
 local notify
 
--- Borders in the colour of the message's icon: the boo theme draws those of
--- normal messages in the background colour. On a light background, nvim-notify's
--- own colours are too pale: the theme's diagnostic colours instead.
+-- The bar has the colour of the message's icon (the boo theme draws borders of
+-- normal messages in the background colour), the box a grey between the theme's
+-- background and text. On a light background, nvim-notify's own colours are too
+-- pale: the theme's diagnostic colours instead.
 local DIAGNOSTIC = { ERROR = 'Error', WARN = 'Warn', INFO = 'Info', DEBUG = 'Hint', TRACE = 'Hint' }
+
+local function mix(a, b, share) -- `share` of colour a, the rest b
+  local c = 0
+  for _, unit in ipairs({ 0x10000, 0x100, 1 }) do
+    local x, y = math.floor(a / unit) % 256, math.floor(b / unit) % 256
+    c = c + unit * math.floor(x * share + y * (1 - share) + 0.5)
+  end
+  return c
+end
 
 local function set_colors()
   local light = vim.o.background == 'light'
+  local normal = vim.api.nvim_get_hl(0, { name = 'Normal', link = false })
+  local box = normal.fg and normal.bg and mix(normal.fg, normal.bg, 0.1) or normal.bg
+  vim.api.nvim_set_hl(0, 'NotifyBox', { fg = normal.fg, bg = box })
   for level, name in pairs(DIAGNOSTIC) do
     local group = 'Notify' .. level
     local from = light and ('Diagnostic' .. name) or (group .. 'Icon')
     local fg = vim.api.nvim_get_hl(0, { name = from, link = false }).fg
     if fg then
-      vim.api.nvim_set_hl(0, group .. 'Border', { fg = fg })
+      vim.api.nvim_set_hl(0, group .. 'Border', { fg = fg, bg = box })
       if light then
         vim.api.nvim_set_hl(0, group .. 'Icon', { fg = fg })
         vim.api.nvim_set_hl(0, group .. 'Title', { fg = fg })
       end
     end
+    vim.api.nvim_set_hl(0, group .. 'Body', { fg = normal.fg }) -- (on the box's colour)
   end
+end
+
+--- Where the next box goes: nvim-notify's 'static' stages, without the rows of
+--- a border.
+local function place(state)
+  local message = state.message
+  local row = require('notify.stages.util').available_slot(state.open_windows, message.height + GAP, 'bottom_up')
+  return row and {
+    relative = 'editor',
+    anchor = 'NE',
+    row = row,
+    col = vim.o.columns - 1,
+    width = message.width,
+    height = message.height,
+    border = BORDER,
+    style = 'minimal',
+  }
+end
+
+local function stay()
+  return { col = vim.o.columns - 1, time = true }
 end
 
 local function load()
@@ -44,14 +79,15 @@ local function load()
     notify = ok and n or false
     if ok then
       n.setup({
-        stages = 'static',
+        stages = { place, stay },
         render = 'compact',
         minimum_width = 10,
         top_down = false,
         timeout = TIMEOUT_MS,
         on_open = function(win)
+          local bar = vim.wo[win].winhighlight:match('FloatBorder:%w+')
+          vim.api.nvim_set_option_value('winhighlight', 'Normal:NotifyBox,NormalNC:NotifyBox,' .. bar, { scope = 'local', win = win })
           vim.api.nvim_win_set_config(win, {
-            border = BORDER,
             focusable = false, -- (skipped by <C-w>w)
             zindex = 90, -- above other floats (50: the LF diagram, Telescope), below menus (100)
           })
