@@ -46,7 +46,10 @@ local function load()
         top_down = false,
         timeout = TIMEOUT_MS,
         on_open = function(win)
-          vim.api.nvim_win_set_config(win, { focusable = false }) -- (skipped by <C-w>w)
+          vim.api.nvim_win_set_config(win, {
+            focusable = false, -- (skipped by <C-w>w)
+            zindex = 90, -- above other floats (50: the LF diagram, Telescope), below menus (100)
+          })
         end,
       })
       set_colors()
