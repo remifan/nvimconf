@@ -5,12 +5,12 @@
 local ok, conform = pcall(require, 'conform')
 if not ok then return end
 
+-- Other languages: the language server formats (typst: tinymist, with typstyle)
 conform.setup({
   formatters_by_ft = {
     lua = { 'stylua' },
     python = { 'black' },
     rust = { 'rustfmt' },
-    typst = { 'typstfmt' },
     javascript = { 'prettier' },
     typescript = { 'prettier' },
     json = { 'prettier' },

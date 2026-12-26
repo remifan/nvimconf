@@ -18,6 +18,8 @@ if ts_ok then
       if vim.bo[buf].buftype ~= '' or ev.match == 'lf' then return end
       local lang = vim.treesitter.language.get_lang(ev.match) or ev.match
       if not pcall(vim.treesitter.language.add, lang) or not vim.treesitter.language.add(lang) then return end
+      -- a parser without highlights (nvim-treesitter dropped tmux): regex syntax
+      if not vim.treesitter.query.get(lang, 'highlights') then return end
       -- very large files stay on regex syntax
       if vim.fn.getfsize(vim.api.nvim_buf_get_name(buf)) > 1024 * 1024 then return end
       if not vim.treesitter.highlighter.active[buf] then

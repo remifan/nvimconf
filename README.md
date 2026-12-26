@@ -48,8 +48,8 @@ Direct commands:
 :ThemeSelect mode dark
 :ThemeSelect mode light
 :ThemeSelect dark boo
-:ThemeSelect dark achroma
-:ThemeSelect light achroma
+:ThemeSelect dark koda
+:ThemeSelect light koda
 ```
 
 ## Language servers
@@ -64,6 +64,14 @@ Selected interactively via `:LspServerSelect`. Available servers:
 | verible | Verilog / SystemVerilog | Mason |
 | tinymist | Typst | Mason |
 | lf | Lingua Franca | [lf.nvim](https://github.com/remifan/lf.nvim) |
+
+## Completion
+
+The menu opens after characters like `.`, or with `Ctrl+x Ctrl+o`. To have it open as you type:
+
+```vim
+:CompleteAsYouType on      " remembered on this machine; `off` goes back
+```
 
 ## Key bindings (non-obvious ones)
 

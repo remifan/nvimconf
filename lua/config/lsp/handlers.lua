@@ -13,6 +13,9 @@ vim.lsp.config('verible', {
   root_markers = { ".git", "." },
 })
 
+-- Tinymist (Typst): format with its built-in typstyle (it doesn't format by default)
+vim.lsp.config('tinymist', { settings = { formatterMode = 'typstyle' } })
+
 -- ============================================================================
 -- Diagnostics
 -- ============================================================================

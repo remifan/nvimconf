@@ -56,10 +56,6 @@ local generator = function(--[[ win_id ]])
     sections.split,               -- Push remaining to right side
 
     -- Right side
-    -- Uncomment these if you want LSP status in statusline:
-    -- lsp_statusline.segment,
-    -- lsp_statusline.current_function,
-
     "[",
     builtin.line_with_width(4),   -- Line number
     ":",

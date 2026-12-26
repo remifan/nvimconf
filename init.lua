@@ -54,6 +54,7 @@ vim.api.nvim_create_autocmd('ColorScheme', {
 })
 
 require('config.numbertoggle')
+require('config.completion')
 
 -- neominimap defaults
 vim.g.neominimap = { auto_enable = false }
@@ -135,10 +136,8 @@ local pack_ok, pack_err = pcall(vim.pack.add, {
   -- UI
   'https://github.com/rockerBOO/boo-colorscheme-nvim',
   'https://github.com/oskarnurm/koda.nvim',
-  'https://github.com/nyoom-engineering/oxocarbon.nvim',
   'https://github.com/remifan/express_line.nvim',
   'https://github.com/nvim-lua/plenary.nvim',
-  'https://github.com/nvim-lua/lsp-status.nvim',
   'https://github.com/lukas-reineke/indent-blankline.nvim',
   'https://github.com/rainbowhxch/beacon.nvim',
   'https://github.com/arnamak/stay-centered.nvim',

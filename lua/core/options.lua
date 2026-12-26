@@ -23,7 +23,7 @@ vim.o.smartindent = true      -- Smart autoindenting when starting a new line
 -- UI Settings
 -- ============================================================================
 vim.wo.number = true          -- Show line numbers
--- vim.wo.relativenumber = true  -- Show relative line numbers (commented, toggle with sitiom/nvim-numbertoggle)
+-- (relative numbers in the focused window: config/numbertoggle.lua)
 -- ('background' is left to Neovim, which asks the terminal: see config/theme.lua)
 vim.o.termguicolors = true    -- Enable 24-bit RGB colors
 vim.o.signcolumn = "yes"      -- Always there: text doesn't shift when signs appear
