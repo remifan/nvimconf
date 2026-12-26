@@ -77,3 +77,12 @@ end
 
 -- Initialize express_line with custom generator
 require('el').setup({ generator = generator })
+
+-- express_line sets a window-local statusline on every window it enters, and
+-- Neovim 0.12+ shows those in floating windows too (e.g. Telescope's input).
+-- Use one global value instead: it goes to normal windows only.
+vim.api.nvim_clear_autocmds({ group = 'ExpressLineAutoSetup', event = { 'BufWinEnter', 'WinEnter' } })
+vim.go.statusline = [[%!luaeval('require("el").run(vim.g.statusline_winid)')]]
+vim.cmd('setlocal statusline=')
+vim.g.qf_disable_statusline = 1 -- (the quickfix window would set its own)
+vim.o.ruler = false -- (else Neovim shows the position below a focused float)
