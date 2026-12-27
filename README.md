@@ -11,7 +11,7 @@ lua/
 └── config/         # extended configs (lsp handlers, statusline, gitsigns, mouse)
 after/plugin/       # plugin configurations (loaded after plugins)
 ├── colorscheme     # boo colorscheme
-├── editor          # treesitter, motions, surround, comments, multi-cursor
+├── editor          # treesitter, motions, surround, comments
 ├── lsp             # mason + mason-lspconfig + lingua franca + server picker
 ├── ui              # statusline, indent guides, trouble, stay-centered
 ├── navigation      # telescope, yazi, floating terminal
@@ -82,7 +82,7 @@ The menu opens after characters like `.`, or with `Ctrl+x Ctrl+o`. To have it op
 `<leader>ff` find files | `<leader>fg` live grep | `<leader>e` yazi file manager | `<leader>yc` yazi (cwd) | `<leader>t` terminal (`Ctrl+q` hides it) | `<leader>xx` list of errors
 
 **Editing**
-`Enter`/`Backspace` grow/shrink selection | `Esc` clear search highlights and extra cursors | `s`/`S` leap | `gcc` comment | `Alt+j/k` move lines | `Ctrl+h/l` swap args | `ga` align | `<leader>u` undotree
+`Enter`/`Backspace` grow/shrink selection | `Esc` clear search highlights and extra cursors | `s`/`S` leap | `gcc` comment | `Q` one more cursor here, `zq*` at every match of the word (`:h multicursor`) | `Alt+j/k` move lines | `Ctrl+h/l` swap args | `ga` align | `<leader>u` undotree
 
 **Git**
 `]c`/`[c` hunks | `<leader>hs` stage | `<leader>hr` reset | `<leader>hi` show deleted lines | `<leader>hb` blame | `<leader>hB` blame on every line | `<leader>lg` lazygit

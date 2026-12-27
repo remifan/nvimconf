@@ -122,7 +122,6 @@ local pack_ok, pack_err = pcall(vim.pack.add, {
   'https://github.com/AndrewRadev/sideways.vim',
   'https://github.com/andymass/vim-matchup',
   'https://github.com/numToStr/Comment.nvim',
-  'https://github.com/mg979/vim-visual-multi',
   'https://github.com/RRethy/vim-illuminate',
   'https://github.com/chrisgrieser/nvim-origami',
   'https://github.com/Isrothy/neominimap.nvim',
