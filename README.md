@@ -8,7 +8,7 @@ Neovim 0.12 config using built-in `vim.pack`, LSP completion, and undotree. Modu
 init.lua            # vim.pack plugin declarations + pre-load settings
 lua/
 ├── core/           # options, keymaps
-└── config/         # extended configs (lsp handlers, statusline, gitsigns)
+└── config/         # extended configs (lsp handlers, statusline, gitsigns, mouse)
 after/plugin/       # plugin configurations (loaded after plugins)
 ├── colorscheme     # boo colorscheme
 ├── editor          # treesitter, motions, surround, comments, multi-cursor
@@ -82,10 +82,13 @@ The menu opens after characters like `.`, or with `Ctrl+x Ctrl+o`. To have it op
 `<leader>ff` find files | `<leader>fg` live grep | `<leader>e` yazi file manager | `<leader>yc` yazi (cwd) | `<leader>t` terminal (`Ctrl+q` hides it) | `<leader>xx` list of errors
 
 **Editing**
-`Enter`/`Backspace` grow/shrink selection | `Esc` clear search highlights | `s`/`S` leap | `gcc` comment | `Alt+j/k` move lines | `Ctrl+h/l` swap args | `ga` align | `<leader>u` undotree
+`Enter`/`Backspace` grow/shrink selection | `Esc` clear search highlights and extra cursors | `s`/`S` leap | `gcc` comment | `Alt+j/k` move lines | `Ctrl+h/l` swap args | `ga` align | `<leader>u` undotree
 
 **Git**
 `]c`/`[c` hunks | `<leader>hs` stage | `<leader>hr` reset | `<leader>hi` show deleted lines | `<leader>hb` blame | `<leader>hB` blame on every line | `<leader>lg` lazygit
+
+**Mouse** (nothing follows the pointer: too much traffic over SSH)
+`Ctrl+click` definition, `Ctrl+right-click` back | `Alt/Option+click` one more cursor (`Esc` clears them) | click a sign at the left edge: error message or git change | right-click: menu for the place
 
 **Typst**
 `:TypstPreview` live preview | `:TypstPreviewToggle` toggle

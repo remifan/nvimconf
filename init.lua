@@ -55,6 +55,7 @@ vim.api.nvim_create_autocmd('ColorScheme', {
 
 require('config.numbertoggle')
 require('config.completion')
+require('config.mouse')
 
 -- neominimap defaults
 vim.g.neominimap = { auto_enable = false }

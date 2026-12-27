@@ -13,10 +13,17 @@
 -- Editor Shortcuts
 -- ============================================================================
 
--- Clear search highlights with Esc in normal mode
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR><Esc>', {
+-- Clear search highlights and extra cursors with Esc in normal mode
+-- (Neovim's own key for the cursors, Ctrl+l, swaps arguments here: sideways.vim)
+local cursors = vim.api.nvim_create_namespace('nvim.multicursor')
+vim.keymap.set('n', '<Esc>', function()
+  vim.cmd.nohlsearch()
+  vim.api.nvim_buf_clear_namespace(0, cursors, 0, -1)
+  return '<Esc>'
+end, {
+  expr = true,
   silent = true,
-  desc = 'Clear search highlights'
+  desc = 'Clear search highlights and extra cursors'
 })
 
 -- ============================================================================
