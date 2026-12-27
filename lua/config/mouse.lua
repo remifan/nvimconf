@@ -36,6 +36,49 @@ end
 map('n', '<C-LeftMouse>', call('definition'), { silent = true, desc = 'Go to the definition' })
 map('n', '<M-LeftMouse>', '<C-LeftMouse>', { desc = 'Add or remove a cursor' })
 
+-- In tmux Neovim draws the extra cursors itself, as blocks in every mode. While
+-- inserting, show thin bars instead, like the main cursor. (They take up a
+-- column. Outside tmux kitty shows real ones, with the main cursor's shape.)
+if vim.env.TMUX then
+  local cursors = vim.api.nvim_create_namespace('nvim.multicursor')
+  local bars = vim.api.nvim_create_namespace('mouse_cursor_bars')
+  local buf -- where the bars are shown
+
+  local function draw()
+    if not buf or not vim.api.nvim_buf_is_valid(buf) then return end
+    vim.api.nvim_buf_clear_namespace(buf, bars, 0, -1)
+    for _, mark in ipairs(vim.api.nvim_buf_get_extmarks(buf, cursors, 0, -1, {})) do
+      pcall(vim.api.nvim_buf_set_extmark, buf, bars, mark[2], mark[3], {
+        virt_text = { { '▏', 'MCursorBar' } },
+        virt_text_pos = 'inline',
+      })
+    end
+  end
+
+  local group = vim.api.nvim_create_augroup('mouse_cursors', { clear = true })
+  vim.api.nvim_create_autocmd('ModeChanged', { -- (InsertLeave doesn't come for Ctrl+c)
+    group = group,
+    pattern = { '*:i*', 'i*:*' },
+    callback = function()
+      local insert = vim.fn.mode():sub(1, 1) == 'i'
+      if insert and not buf and vim.api.nvim_buf_get_extmarks(0, cursors, 0, -1, { limit = 1 })[1] then
+        buf = vim.api.nvim_get_current_buf()
+        vim.api.nvim_set_hl(0, 'MCursorBar', { fg = vim.api.nvim_get_hl(0, { name = 'CurSearch', link = false }).bg })
+        vim.api.nvim_set_hl(0, 'MCursor', {})
+        vim.schedule(draw) -- (once the others are in place too, e.g. after `A`)
+      elseif buf and not insert then
+        if vim.api.nvim_buf_is_valid(buf) then vim.api.nvim_buf_clear_namespace(buf, bars, 0, -1) end
+        buf = nil
+        vim.api.nvim_set_hl(0, 'MCursor', { link = 'CurSearch' })
+      end
+    end,
+  })
+  vim.api.nvim_create_autocmd({ 'TextChangedI', 'CursorMovedI' }, {
+    group = group,
+    callback = function() if buf then vim.schedule(draw) end end,
+  })
+end
+
 -- ============================================================================
 -- Click on a sign: the error message, or what changed since the last commit
 -- ============================================================================
