@@ -14,6 +14,8 @@ end
 
 -- Also in prompts: lists to choose from (code actions, ...) can be clicked.
 vim.o.mouse = 'a'
+-- One line for each step of the wheel or touchpad (not 3), like tmux.
+vim.o.mousescroll = 'ver:1,hor:6'
 
 -- ============================================================================
 -- Ctrl+click: definition (Ctrl+right-click goes back)
